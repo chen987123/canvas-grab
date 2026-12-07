@@ -1,6 +1,6 @@
 # releases
 
-构建产物不放版本库，走 [GitHub Releases](../../releases)：
+构建产物不放版本库，走 [GitHub Releases](https://github.com/chen987123/canvas-grab/releases)：
 
 - `CanvasGrab-1.2.0.apk` — 安卓
 - `CanvasGrab-2.0.0-win-x64.exe` — Windows
