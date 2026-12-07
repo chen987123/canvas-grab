@@ -13,7 +13,7 @@
 
 ## 下载
 
-从 [Releases](https://github.com/chen987123/canvas-grab/releases) 取现成的包：
+从 [Releases](https://github.com/ClingGo/canvas-grab/releases) 取现成的包：
 
 - `CanvasGrab-1.2.1.apk` — 安卓，直接装
 - `CanvasGrab-2.0.1-win-x64.exe` — Windows 10/11 x64，双击即用，无需装运行时
