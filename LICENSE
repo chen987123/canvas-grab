@@ -1,5 +1,5 @@
-CanvasGrab 个人自用许可 1.0
-CanvasGrab Personal Use License 1.0
+CanvasGrab 开源非商业许可 1.1
+CanvasGrab Open Non-Commercial License 1.1
 
 Copyright (c) 2026 CanvasGrab contributors
 
@@ -9,53 +9,68 @@ Copyright (c) 2026 CanvasGrab contributors
 
 一、授权
 
-在遵守本许可全部条款的前提下，任何人可以免费获取本软件，在自己的设备上
-运行本软件，并为自己的使用需要修改其源代码。
+在遵守本许可全部条款的前提下，任何人可以免费：
 
-二、限制
+1. 获取并在自己的设备上运行本软件；
+2. 阅读、修改源代码，用于二次开发、修复缺陷或适配自己的环境；
+3. 再发布本软件及其修改版本，包括编译后的 APK、exe 等产物。
 
-1. 仅限个人自用。不得将本软件或其任何修改版本用于商业目的，包括但不限于：
-   销售、出租、许可他人使用；随商品或服务捆绑分发；嵌入含广告、付费墙或
-   订阅的产品；作为收费服务、代下载服务或技术支持的一部分提供给第三方。
+二、条件
 
-2. 不得再发布。不得将本软件或其修改版本（含编译后的 APK、exe 等产物）
-   公开分发、上传至应用商店或软件下载站、通过网盘或群组传播，或以其他任何
-   方式提供给第三方。
+上述授权以下列条件为前提：
 
-3. 不得去除或修改本软件中的版权声明、本许可文件，以及软件内「使用前须知」
-   的全部内容。
+1. **保留署名。** 再发布时必须完整保留原始版权声明、本许可文件，以及软件内
+   「使用前须知」的全部内容，不得删除、截断或弱化。
 
-4. 不得以本软件的名义对外提供服务、承接业务或作出任何承诺。
+2. **注明改动。** 修改版本须在仓库首页和软件内显著位置说明「本项目基于
+   CanvasGrab 修改」，并附上原仓库地址；同时说明你改了什么。
 
-5. 使用本软件处理内容时，仍须遵守软件内「使用前须知」所述义务，包括在
-   再发布 AI 生成内容时依法自行添加显式标识。
+3. **不得暗示背书。** 不得以原作者名义推广，不得声称修改版本由原作者开发或
+   维护，也不得使用原作者的名义提供任何担保。
 
-三、免责
+三、限制
+
+1. **不得用于商业目的。** 不得销售、出租、许可他人使用本软件或其修改版本；
+   不得随商品或服务捆绑分发；不得嵌入含广告、付费墙或订阅的产品；不得作为
+   收费服务、代下载服务或技术支持的一部分提供给第三方。
+
+2. **再发布不得收费。** 分发本软件或其修改版本本身不得收取任何费用。
+
+3. **不得移除合规声明。** 软件内的「使用前须知」是使用者义务的唯一提示，
+   任何修改版本都必须保留，且不得改成更宽松的表述。
+
+四、免责
 
 本软件按「现状」提供，不附带任何明示或默示的担保，包括但不限于对适销性、
 特定用途适用性和不侵权的担保。在任何情况下，作者或版权持有人均不对因本
 软件或本软件的使用或其他交易而产生的任何索赔、损害或其他责任负责，无论
 该责任源于合同、侵权还是其他原因。
 
-四、终止
+五、终止与整改
 
-违反上述任一条款，本许可授予的全部权利立即自动终止。终止后应停止使用并
-删除本软件的全部副本。
+违反上述任一条款，本许可授予的全部权利立即自动终止。
+
+违约方在收到通知后 30 日内停止违约行为、补齐署名与声明并书面告知的，本许可
+自整改完成之日起自动恢复。
 
 ────────────────────────────────────────────────────────
 English summary (reference only; the Chinese text above governs)
 ────────────────────────────────────────────────────────
 
-You may obtain, run, and modify this software for your own personal,
-non-commercial use.
+You are free to obtain, run, read, modify, and redistribute this software and
+modified versions of it, provided that you:
 
-You may NOT use it for any commercial purpose, redistribute it or any modified
-version of it (including compiled APK/exe builds), publish it on app stores or
-download sites, or remove the copyright notice, this license, or the in-app
-notice.
+  • keep the copyright notice, this license, and the in-app notice intact;
+  • state clearly that your version is based on CanvasGrab, link back to the
+    original repository, and describe your changes;
+  • do not imply endorsement by, or affiliation with, the original authors.
+
+You may NOT use it for any commercial purpose, charge for redistribution, or
+remove or weaken the in-app notice.
 
 The software is provided "as is", without warranty of any kind. In no event
 shall the authors be liable for any claim, damages, or other liability arising
 from the software or its use.
 
-Any violation terminates all rights granted here immediately.
+Any violation terminates all rights granted here immediately. Rights are
+restored automatically once the violation is cured within 30 days of notice.
