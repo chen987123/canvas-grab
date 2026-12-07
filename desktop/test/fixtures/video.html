@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>fixture: video</title>
+<script>
+window._ROUTER_DATA = {"loaderData":{"thread":{"page":{"data":{
+  "message_list":[
+    {"type":"text","content":"示例"},
+    {"type":"video","vid":"v0369cg10004dc8nmmla0nc9p3a3832g",
+     "video_model":{"video_id":"v0369cg10004dc8nmmla0nc9p3a3832g",
+       "key_seed":"xSXxp6QFRlZJhcSq6luRafFTHXHYL3vIc/BoKYPwbrc=",
+       "fallback_api":"https:\/\/www.doubao.com\/samantha\/video\/fplay\/?vid=v0369cg10004dc8nmmla0nc9p3a3832g&key_seed=xSXxp6QFRlZJhcSq6luRafFTHXHYL3vIc%2FBoKYPwbrc%3D"}}
+  ]
+}}}}}
+</script>
+</head>
+<body>
+  <!-- 同一个视频在 data-fn-args 里重复出现一次，验证去重 -->
+  <div data-fn-args='{"vid":"v0369cg10004dc8nmmla0nc9p3a3832g","video_model":{"video_id":"v0369cg10004dc8nmmla0nc9p3a3832g","key_seed":"xSXxp6QFRlZJhcSq6luRafFTHXHYL3vIc/BoKYPwbrc=","fallback_api":"https://www.doubao.com/samantha/video/fplay/?vid=v0369cg10004dc8nmmla0nc9p3a3832g"}}'></div>
+  <div data-fn-args="{&quot;vid&quot;:&quot;not a valid vid!&quot;,&quot;video_model&quot;:{&quot;fallback_api&quot;:&quot;https://www.doubao.com/x&quot;}}"></div>
+</body>
+</html>

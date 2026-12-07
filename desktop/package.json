@@ -1,0 +1,16 @@
+{
+  "name": "canvas-grab-desktop",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "把分享链接里的图片、视频存到本地。零依赖，编译成单文件 exe。",
+  "scripts": {
+    "start": "bun run src/server.ts",
+    "build": "bun build --compile --minify src/server.ts --outfile dist/CanvasGrab.exe",
+    "test": "node --experimental-strip-types test/parse.test.ts",
+    "test:live": "node --experimental-strip-types test/live.mjs"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}

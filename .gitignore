@@ -1,0 +1,30 @@
+# 构建产物与本地文件，不进版本库
+dist/
+releases/*.apk
+releases/*.exe
+*.part
+
+# 桌面版运行时写在 exe 同目录的东西
+运行日志.txt
+界面地址.txt
+downloads/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.hprof
+*.jks
+*.keystore
+
+# 编辑器 / 系统
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 依赖
+node_modules/
+bun.lockb
