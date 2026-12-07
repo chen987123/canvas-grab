@@ -26,7 +26,7 @@ private data class Rendition(
 )
 
 /**
- * 豆老师分享链接 → 无水印直链 → 落盘。
+ * 豆包分享链接 → 无水印直链 → 落盘。
  * 全程不需要登录、不需要 Cookie。
  */
 class ShareService(private val fetcher: HttpFetcher) {

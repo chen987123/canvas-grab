@@ -21,7 +21,11 @@ object PlaybackDecoder {
         "TdTC5rgxYgkOUrPHpnM7pByyRiuCmrWKGWs521cXdST0m69/COjWjSanLjfBqVovHwWlGJKu8pSXMrYqOKrdWA=="
 
     private val MEDIA_DOMAINS = listOf(
-        "doubao.com", "byteimg.com", "ibytedtos.com", "365yg.com", "douyinvod.com", "douyin.com",
+        "doubao.com",
+        // 封面/缩略图走 aka.doubaocdn.com，不在 doubao.com 域下
+        "doubaocdn.com",
+        "dola.com",
+        "byteimg.com", "ibytedtos.com", "365yg.com", "douyinvod.com", "douyin.com",
     )
     private val PLAYBACK_DOMAINS = listOf("snssdk.com")
 

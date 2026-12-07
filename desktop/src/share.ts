@@ -39,7 +39,9 @@ export type ImageParseResult = { shareUrl: string; images: ResolvedImage[]; warn
 export type SavedFile = { path: string; name: string };
 
 const UA = 'Mozilla/5.0';
-const REFERER = 'https://www.doubao.com/';
+/** 国内站与国际站（dola.com）是同一套产品，分享页结构一致，Referer 各用各的 origin。 */
+const SHARE_HOSTS = ['www.doubao.com', 'www.dola.com'];
+const DEFAULT_REFERER = 'https://www.doubao.com/';
 const MAX_HTML = 12 * 1024 * 1024;
 const MAX_VIDEO = 1024 * 1024 * 1024;
 const MAX_IMAGE = 32 * 1024 * 1024;
@@ -50,7 +52,17 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 /** vid 只允许字母数字下划线连字符，长度 1~100（同时用于防注入文件名）。 */
 const VID_PATTERN = /^[\w-]{1,100}$/;
 
-const MEDIA_DOMAINS = ['doubao.com', 'byteimg.com', 'ibytedtos.com', '365yg.com', 'douyinvod.com', 'douyin.com'];
+const MEDIA_DOMAINS = [
+  'doubao.com',
+  // aka.doubaocdn.com 是封面/缩略图的 CDN，不在 doubao.com 域下，漏了会让封面下载 400
+  'doubaocdn.com',
+  'dola.com',
+  'byteimg.com',
+  'ibytedtos.com',
+  '365yg.com',
+  'douyinvod.com',
+  'douyin.com',
+];
 const PLAYBACK_DOMAINS = ['snssdk.com'];
 
 const SALT_B64 =
@@ -58,17 +70,19 @@ const SALT_B64 =
 
 // ------------------------------------------------------------------ 链接
 
-const THREAD = /https:\/\/(?:www\.)?doubao\.com\/thread\/[A-Za-z0-9_-]+(?=$|[\s/?#。，、）)\]」])/;
+// 捕获域名与 id：输入可能不带 www，统一归一化成 www.<域名>/thread/<id>
+const THREAD = /https:\/\/(?:www\.)?((?:doubao|dola)\.com)\/thread\/([A-Za-z0-9_-]+)(?=$|[\s/?#。，、）)\]」])/;
 const SEPARATORS = /[\s，,;；]+/;
 
-/** 只认 https://www.doubao.com/thread/<id>，多余参数一律丢掉。 */
+/** 只认 https://www.{doubao,dola}.com/thread/<id>，多余参数一律丢掉。 */
 export function normalizeShareUrl(input: string | null | undefined): string {
   if (!input || input.length > 10_000) throw new GrabError('请粘贴有效的分享链接');
   const match = THREAD.exec(input);
-  if (!match) throw new GrabError('请使用分享功能生成的 https://www.doubao.com/thread/… 链接');
-  const tail = match[0].slice(match[0].indexOf('doubao.com') + 'doubao.com'.length);
-  if (!tail.startsWith('/thread/')) throw new GrabError('请使用分享功能生成的 https://www.doubao.com/thread/… 链接');
-  return `https://www.doubao.com${tail}`;
+  if (!match) {
+    throw new GrabError('请使用分享功能生成的分享链接，形如 https://www.doubao.com/thread/…');
+  }
+  const [, domain, id] = match;
+  return `https://www.${domain}/thread/${id}`;
 }
 
 /** 一次贴多条：按空白/中英文逗号分号切开，去空去重，保持原顺序。 */
@@ -97,7 +111,7 @@ function validate(raw: string, kind: Kind): URL {
     throw new GrabError('返回了不受支持的资源地址');
   }
   if (kind === 'SHARE') {
-    if (url.hostname !== 'www.doubao.com' || !url.pathname.startsWith('/thread/')) {
+    if (!SHARE_HOSTS.includes(url.hostname) || !url.pathname.startsWith('/thread/')) {
       throw new GrabError('分享链接跳转到了不支持的页面');
     }
     return url;
@@ -117,8 +131,10 @@ async function request(initial: string, kind: Kind, timeoutMs: number): Promise<
   let current = initial;
   for (let attempt = 0; attempt <= 4; attempt += 1) {
     validate(current, kind);
+    // 分享页用目标站自己的 origin 当 Referer，CDN 只认国内站的固定值
+    const referer = kind === 'SHARE' ? `${new URL(current).origin}/` : DEFAULT_REFERER;
     const response = await fetch(current, {
-      headers: { 'user-agent': UA, referer: REFERER },
+      headers: { 'user-agent': UA, referer },
       redirect: 'manual',
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -209,7 +225,8 @@ export function extractVideos(html: string): SharedVideo[] {
   const found = new Map<string, SharedVideo>();
   let visited = 0;
 
-  const collect = (node: Record<string, unknown>) => {
+  /** vid + video_model.fallback_api 齐了才算一条可解析的视频。两条通道共用这个判定。 */
+  const add = (node: Record<string, unknown>) => {
     const raw = node.video_model;
     if (raw === undefined || raw === null) return;
     let model: Record<string, unknown> | null = null;
@@ -227,8 +244,53 @@ export function extractVideos(html: string): SharedVideo[] {
     found.set(vid, { vid, model });
   };
 
-  const walk = (value: unknown, depth: number) => {
+  /**
+   * 通道一：结构化。
+   * creation_block.creations[] 与 rich_media_layout_block.media[] 里的每一项，
+   * 要么自己就是视频对象（vid + video_model），要么把视频包在 video / creation.video 下。
+   * 按数组顺序收，多视频的编号才和页面上看到的一致。
+   */
+  const takeContainer = (list: unknown[]) => {
+    for (const item of list) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const rec = item as Record<string, unknown>;
+      for (const candidate of [rec, rec.video, (rec.creation as Record<string, unknown> | undefined)?.video]) {
+        if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+          add(candidate as Record<string, unknown>);
+        }
+      }
+    }
+  };
+
+  const findContainers = (value: unknown, depth: number) => {
     if (depth > 32 || ++visited > 80_000) return;
+    if (typeof value === 'string') {
+      const head = value.trimStart();
+      if (head.startsWith('{') || head.startsWith('[')) {
+        try {
+          findContainers(JSON.parse(value), depth + 1);
+        } catch {
+          /* 不是 JSON */
+        }
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) findContainers(item, depth + 1);
+      return;
+    }
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        // video_list 是 video_model 内部的清晰度档位数组，不是创作容器，别当成一路
+        if ((key === 'creations' || key === 'media') && Array.isArray(child)) takeContainer(child);
+        findContainers(child, depth + 1);
+      }
+    }
+  };
+
+  /** 通道二：整页扫描。结构变了、容器改名了都还能捞到，作为兜底。 */
+  const walk = (value: unknown, depth: number) => {
+    if (depth > 32 || ++visited > 160_000) return;
     if (typeof value === 'string') {
       const head = value.trimStart();
       if (head.startsWith('{') || head.startsWith('[')) {
@@ -245,12 +307,15 @@ export function extractVideos(html: string): SharedVideo[] {
       return;
     }
     if (value && typeof value === 'object') {
-      collect(value as Record<string, unknown>);
+      add(value as Record<string, unknown>);
       for (const key of Object.keys(value)) walk((value as Record<string, unknown>)[key], depth + 1);
     }
   };
 
-  for (const root of roots(html)) walk(root, 0);
+  const allRoots = roots(html);
+  for (const root of allRoots) findContainers(root, 0);
+  for (const root of allRoots) walk(root, 0);
+
   if (!found.size) {
     throw new GrabError('没有找到可解析的视频。请确认分享中包含已生成的视频，且链接未失效。');
   }
@@ -390,7 +455,7 @@ async function resolveVideo(video: SharedVideo, name: string): Promise<ResolvedV
 
 // ------------------------------------------------------------------ 图片
 
-const IMAGE_HOSTS = ['byteimg.com', 'ibytedtos.com', 'bytecdn.cn', 'volccdn.com', 'doubao.com'];
+const IMAGE_HOSTS = ['byteimg.com', 'ibytedtos.com', 'bytecdn.cn', 'volccdn.com', 'doubao.com', 'doubaocdn.com', 'dola.com'];
 const EXCLUDE_PATH = [
   'user-avatar', 'filebiztype', 'icon-tiny', '/icon/', '/icons/', '/avatar/', '/avatars/',
   '/emoticon/', '/emoji/', '/obj/', '/static/', '/assets/',

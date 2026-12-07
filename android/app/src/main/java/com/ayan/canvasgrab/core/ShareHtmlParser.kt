@@ -26,10 +26,12 @@ object ShareHtmlParser {
 
     fun extract(html: String): List<SharedVideo> {
         val walker = Walker()
+        val allRoots = roots(html)
 
-        for (root in roots(html)) {
-            runCatching { walker.walk(root) }
-        }
+        // 通道一：结构化容器，按数组顺序收，多视频编号与页面一致
+        for (root in allRoots) runCatching { walker.findContainers(root) }
+        // 通道二：整页扫描兜底，容器改名或结构变化时还能捞到
+        for (root in allRoots) runCatching { walker.walk(root) }
 
         if (walker.found.isEmpty()) {
             throw GrabException(
@@ -86,9 +88,48 @@ object ShareHtmlParser {
     private class Walker {
         val found = LinkedHashMap<String, SharedVideo>()
         private var visited = 0
+        private var containerVisited = 0
 
+        /**
+         * 通道一：找 creations / media 容器。
+         * 每一项要么自己就是视频对象（vid + video_model），要么把视频包在 video / creation.video 下。
+         */
+        fun findContainers(value: Any?, depth: Int = 0) {
+            if (depth > 32 || ++containerVisited > 80_000) return
+            when (value) {
+                is String -> {
+                    val head = value.trimStart()
+                    if (head.startsWith("[") || head.startsWith("{")) {
+                        runCatching { findContainers(JSONTokener(value).nextValue(), depth + 1) }
+                    }
+                }
+                is JSONObject -> {
+                    val keys = value.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        val child = value.opt(key)
+                        // video_list 是 video_model 内部的清晰度档位数组，不是创作容器
+                        if ((key == "creations" || key == "media") && child is JSONArray) takeContainer(child)
+                        findContainers(child, depth + 1)
+                    }
+                }
+                is JSONArray -> for (index in 0 until value.length()) findContainers(value.opt(index), depth + 1)
+                else -> Unit
+            }
+        }
+
+        private fun takeContainer(list: JSONArray) {
+            for (index in 0 until list.length()) {
+                val item = list.optJSONObject(index) ?: continue
+                add(item)
+                add(item.optJSONObject("video"))
+                add(item.optJSONObject("creation")?.optJSONObject("video"))
+            }
+        }
+
+        /** 通道二：整页递归扫描。 */
         fun walk(value: Any?, depth: Int = 0) {
-            if (depth > 32 || ++visited > 80_000) return
+            if (depth > 32 || ++visited > 160_000) return
             when (value) {
                 is String -> {
                     val head = value.trimStart()
@@ -97,7 +138,7 @@ object ShareHtmlParser {
                     }
                 }
                 is JSONObject -> {
-                    collect(value)
+                    add(value)
                     val keys = value.keys()
                     while (keys.hasNext()) walk(value.opt(keys.next()), depth + 1)
                 }
@@ -106,7 +147,9 @@ object ShareHtmlParser {
             }
         }
 
-        private fun collect(node: JSONObject) {
+        /** vid + video_model.fallback_api 齐了才算一条可解析的视频，两条通道共用。 */
+        private fun add(node: JSONObject?) {
+            if (node == null) return
             val raw = node.opt("video_model") ?: return
             val model = when (raw) {
                 is JSONObject -> raw

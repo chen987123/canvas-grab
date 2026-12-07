@@ -29,7 +29,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- 从豆老师 App / 浏览器「分享」直接发到本应用 -->
+            <!-- 从豆包 App / 浏览器「分享」直接发到本应用 -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

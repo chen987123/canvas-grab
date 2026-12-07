@@ -11,8 +11,8 @@ android {
         applicationId = "com.ayan.canvasgrab"
         minSdk = 29
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.2.0"
+        versionCode = 10
+        versionName = "1.2.1"
     }
 
     // 签名文件不进版本库（见根 .gitignore 的 *.jks）。

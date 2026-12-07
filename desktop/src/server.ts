@@ -14,7 +14,7 @@ import { ShareService, normalizeShareUrl, splitLinks } from './share.ts';
 import type { ResolvedImage, ResolvedVideo } from './share.ts';
 import { UI_HTML } from './ui.ts';
 
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const PREFERRED_PORT = 17650;
 
 type Kind = 'video' | 'image';

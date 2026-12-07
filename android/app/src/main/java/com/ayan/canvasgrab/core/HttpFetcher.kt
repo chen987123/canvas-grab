@@ -23,7 +23,7 @@ class HttpFetcher(private val client: OkHttpClient) {
             when (kind) {
                 ResourceKind.SHARE -> {
                     val url = current.toHttpUrlOrNull() ?: throw GrabException("分享链接格式不正确")
-                    if (url.scheme != "https" || url.host != "www.doubao.com" ||
+                    if (url.scheme != "https" || url.host !in SHARE_HOSTS ||
                         !url.encodedPath.startsWith("/thread/")
                     ) {
                         throw GrabException("分享链接跳转到了不支持的页面")
@@ -32,10 +32,17 @@ class HttpFetcher(private val client: OkHttpClient) {
                 else -> PlaybackDecoder.validate(current, kind)
             }
 
+            // 分享页用目标站自己的 origin 当 Referer；CDN 只认国内站的固定值
+            val referer = if (kind == ResourceKind.SHARE) {
+                current.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}/" } ?: DEFAULT_REFERER
+            } else {
+                DEFAULT_REFERER
+            }
+
             val request = Request.Builder()
                 .url(current)
                 .header("User-Agent", USER_AGENT)
-                .header("Referer", "https://www.doubao.com/")
+                .header("Referer", referer)
                 .build()
 
             val response = callClient.newCall(request).execute()
@@ -84,6 +91,10 @@ class HttpFetcher(private val client: OkHttpClient) {
         const val MAX_HTML = 12 * 1024 * 1024
         const val MAX_VIDEO = 1024L * 1024L * 1024L
         private val REDIRECTS = intArrayOf(301, 302, 303, 307, 308)
+
+        /** 国内站与国际站（dola.com）是同一套产品，分享页结构一致。 */
+        val SHARE_HOSTS = setOf("www.doubao.com", "www.dola.com")
+        const val DEFAULT_REFERER = "https://www.doubao.com/"
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)

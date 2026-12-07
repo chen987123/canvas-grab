@@ -1,6 +1,6 @@
 # CanvasGrab · Android
 
-原生安卓版。贴豆老师分享链接 → 直取 CDN 上的原始文件 → 存到手机 `Download/CanvasGrab`。
+原生安卓版。贴豆包分享链接 → 直取 CDN 上的原始文件 → 存到手机 `Download/CanvasGrab`。
 
 - Kotlin + Jetpack Compose（Material 3，跟随系统深浅色）
 - OkHttp 4.12（手动跟跳转 + 每跳重新校验域名）

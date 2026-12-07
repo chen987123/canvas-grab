@@ -32,6 +32,16 @@ try {
 }
 check('多链接切分去重', JSON.stringify(splitLinks('a，b c;d\na')) === JSON.stringify(['a', 'b', 'c', 'd']));
 
+// ---- 国际站 dola ----
+check('dola 链接归一化', normalizeShareUrl('https://www.dola.com/thread/AbC123?from=share') === 'https://www.dola.com/thread/AbC123');
+check('无 www 的 dola 也认', normalizeShareUrl('https://dola.com/thread/xyz') === 'https://www.dola.com/thread/xyz');
+try {
+  normalizeShareUrl('https://www.dola.com/chat/abc');
+  check('dola 非 thread 路径被拒', false);
+} catch {
+  check('dola 非 thread 路径被拒', true);
+}
+
 // ---- 视频解析 ----
 const videoHtml = readFileSync(new URL('./fixtures/video.html', import.meta.url), 'utf8');
 const videos = extractVideos(videoHtml);
@@ -39,6 +49,26 @@ check('同一 vid 只留一条', videos.length === 1, `vid=${videos[0]?.vid}`);
 check('非法 vid 被丢弃', videos.every((video) => /^[\w-]{1,100}$/.test(video.vid)));
 check('两种引号的 data-fn-args 都认', typeof videos[0]?.model.fallback_api === 'string');
 check('key_seed 保持完整', String(videos[0]?.model.key_seed).length > 40);
+
+// ---- 结构化通道：creation_block.creations[] 与 media[].creation.video ----
+const model = (tag: string) => JSON.stringify({ fallback_api: `https://api/${tag}`, video_list: [] });
+const structured = `<script>window._ROUTER_DATA = ${JSON.stringify({
+  loaderData: {
+    creation_block: {
+      creations: [
+        { video: { vid: 'vAAA', video_model: model('a') } },
+        { video: { vid: 'vBBB', video_model: model('b') } },
+      ],
+    },
+    rich_media_layout_block: {
+      media: [{ creation: { video: { vid: 'vCCC', video_model: model('c') } } }],
+    },
+  },
+})}</script>`;
+const ordered = extractVideos(structured);
+check('结构化容器全收齐', ordered.length === 3, ordered.map((v) => v.vid).join(','));
+check('按数组顺序编号', ordered.map((v) => v.vid).join(',') === 'vAAA,vBBB,vCCC');
+check('media[].creation.video 也认', ordered.some((v) => v.vid === 'vCCC'));
 
 // ---- 图片解析 ----
 const imageHtml = readFileSync(new URL('./fixtures/image.html', import.meta.url), 'utf8');

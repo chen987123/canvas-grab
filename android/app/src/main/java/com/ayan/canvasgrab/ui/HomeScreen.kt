@@ -180,9 +180,9 @@ private fun LinkCard(
             placeholder = {
                 Text(
                     if (isImage) {
-                        "https://www.doubao.com/thread/…\n粘贴含图片的分享链接，可一次多条"
+                        "doubao.com/thread/… 或 dola.com/thread/…\n粘贴含图片的分享链接，可一次多条"
                     } else {
-                        "https://www.doubao.com/thread/…\n可一次贴多条，每行一条"
+                        "doubao.com/thread/… 或 dola.com/thread/…\n可一次贴多条，每行一条"
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
