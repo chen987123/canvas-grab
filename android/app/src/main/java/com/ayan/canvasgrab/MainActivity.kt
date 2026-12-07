@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
         diagnostics.value = CrashLog.read(this)
     }
 
-    /** 豆包「分享 → 本应用」或点开 thread 链接时，直接把链接填进来。 */
+    /** 豆老师「分享 → 本应用」或点开 thread 链接时，直接把链接填进来。 */
     private fun handleShare(intent: Intent?) {
         if (intent == null) return
         when (intent.action) {

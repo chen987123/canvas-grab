@@ -12,14 +12,14 @@ import org.json.JSONTokener
  * 两条路，优先走第一条：
  *
  *  1) **结构化字段**（稳）：`creation_block.creations[].image.image_ori_raw.url`。
- *     这是豆包自己渲染用的原图字段，一条分享里几张图就有几个 creation，天然分好组，
+ *     这是豆老师自己渲染用的原图字段，一条分享里几张图就有几个 creation，天然分好组，
  *     不用猜哪个变体干净。同结构也出现在 `rich_media_layout_block.media[].creation` 里。
  *
  *  2) **整页扫描**（兜底）：页面改版、字段改名时还能捞到东西。靠
  *     `~tplv-<模板id>-<变体>.<扩展名>` 区分同一张图的多个变体：
  *
  *       ~tplv-a9rns2rl98-image_raw.png     原图，无水印（3.87 MB）
- *       ~tplv-a9rns2rl98-cgen_lwm3.png     带「豆包 AI 生成」水印（3.89 MB，比原图还大一点）
+ *       ~tplv-a9rns2rl98-cgen_lwm3.png     带「豆老师 AI 生成」水印（3.89 MB，比原图还大一点）
  *       ~tplv-a9rns2rl98-cthumb_lwm3.png   带水印缩略图（99 KB）
  *       *.heic                             同样内容，HEIC 封装，体积小但兼容性别扭
  *
